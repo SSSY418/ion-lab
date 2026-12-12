@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>坩埚 · 干态反应</title>
+<style>
+  :root{
+    --paper:#f3efe3;
+    --card:#fffdf6;
+    --ink:#1c2a25;
+    --muted:#6d7568;
+    --line:#e2dbc9;
+    --accent:#0c6b56;
+    --accent-ink:#084d3e;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(28,42,37,.06), 0 8px 24px -12px rgba(28,42,37,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:var(--paper)}
+  body{
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12,107,86,.10), transparent 60%),
+      radial-gradient(900px 400px at -10% 10%, rgba(180,120,30,.08), transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 48px}
+
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--accent);
+    background:rgba(12,107,86,.08);border:1px solid rgba(12,107,86,.18);
+    padding:3px 10px;border-radius:999px;margin:0 0 10px;
+  }
+  h1{font-size:clamp(30px,6.4vw,44px);line-height:1.12;margin:0 0 8px;letter-spacing:.01em;font-weight:800}
+  .lede{margin:0;color:var(--muted);font-size:15px;max-width:38em}
+  .back{margin:10px 0 0;font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .back a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(12,107,86,.3)}
+  .back a:hover{border-color:var(--accent)}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  .lab{display:grid;gap:16px;margin-top:20px}
+  @media (min-width:900px){
+    .lab{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}
+    .stage-card{position:sticky;top:16px}
+  }
+
+  .stage-card{padding:10px 10px 0;overflow:hidden}
+  #crucible{display:block;width:100%;height:clamp(300px,46vh,410px);border-radius:12px}
+  .status{
+    margin:0 -10px;padding:10px 16px 12px;font-size:13px;color:var(--muted);
+    border-top:1px dashed var(--line);min-height:42px;
+  }
+
+  .side{display:grid;gap:14px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .seg{display:flex;background:#e9e3d4;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+  .heat-toggle{
+    appearance:none;font:inherit;font-size:12.5px;font-weight:600;border:0;background:transparent;
+    color:#5c655b;border-radius:999px;padding:5px 10px;cursor:pointer;
+  }
+  .heat-toggle[aria-pressed="true"]{background:#1c2a25;color:#fdfbf3}
+  .ghost{
+    appearance:none;font:inherit;font-size:13px;font-weight:600;color:var(--accent-ink);
+    background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:6px 13px;cursor:pointer;
+  }
+  .ghost:hover{background:#e3f1eb}
+  .ghost:active{transform:translateY(1px)}
+  .ignite{background:#fdece3;border-color:#eec8b3;color:#9c3d1e}
+  .ignite:hover{background:#fbdfd2}
+  .gas-wrap{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6d7568}
+  .gas-wrap select{
+    font:inherit;font-size:12.5px;color:var(--ink);background:var(--card);
+    border:1px solid #d9d2be;border-radius:999px;padding:5px 8px;
+  }
+
+  .shelf{display:grid;gap:12px}
+  .shelf-group h3{margin:0 0 6px;font-size:12px;letter-spacing:.08em;color:#8d9184;font-weight:700}
+  .shelf-row{display:flex;flex-wrap:wrap;gap:6px}
+  .reagent{
+    appearance:none;font:inherit;cursor:pointer;border-radius:11px;padding:6px 9px;
+    min-width:58px;text-align:center;background:#f8f3e6;border:1px solid #e6dec9;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    transition:transform .12s, background .12s;
+  }
+  .reagent:hover{background:#f2ebd9;transform:translateY(-1px)}
+  .reagent .f{font-family:"Cambria","Times New Roman",serif;font-size:14px;font-weight:700;line-height:1.2}
+  .reagent .n{font-size:10px;color:#8d9184;line-height:1.2}
+
+  .log-card{padding:14px 16px}
+  .log-card h2{margin:0 0 4px;font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  #log{list-style:none;margin:0;padding:0;max-height:240px;overflow-y:auto}
+  #log .empty{color:#9a9a8a;font-size:13px;padding:12px 0}
+  .log-item{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #ece5d4}
+  .log-item:last-child{border-bottom:0}
+  .log-item .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:6px;border:1px solid rgba(0,0,0,.12)}
+  .log-item code{display:block;font-family:"Cambria","Times New Roman",serif;font-size:14px;color:var(--ink);overflow-wrap:break-word}
+  .log-item small{display:block;font-size:11.5px;color:#8d9184;margin-top:1px}
+
+  .hint{margin:0;font-size:12.5px;color:#8d9184;line-height:1.7}
+  footer{margin-top:24px;font-size:12px;color:#94978b}
+
+  #toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+    background:#1c2a25;color:#fdfbf3;font-size:13px;padding:9px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:20;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">高中化学 · 干态反应</p>
+    <h1>坩埚</h1>
+    <p class="lede">坩埚架在铁架台上，用酒精灯加热。只放固体、通气体，不需要水溶液。</p>
+    <p class="back">
+      <a href="index.html">← 离子实验台</a>
+      <a href="lab.html">综合实验台</a>
+      <a href="beaker.html">离子烧杯</a>
+      <a href="matter.html">物质烧杯</a>
+      <a href="solid.html">固体反应盘</a>
+      <a href="equations.html">方程式库</a>
+    </p>
+  </header>
+
+  <div class="lab">
+    <section class="card stage-card">
+      <canvas id="crucible" aria-label="坩埚干态反应模拟"></canvas>
+      <p class="status" id="status" aria-live="polite">坩埚是空的 · 通入空气（O₂） · 未加热</p>
+    </section>
+
+    <div class="side">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="火候">
+          <button class="heat-toggle" data-level="1" aria-pressed="true">熄灭</button>
+          <button class="heat-toggle" data-level="2" aria-pressed="false">酒精灯</button>
+          <button class="heat-toggle" data-level="3" aria-pressed="false">喷灯</button>
+        </div>
+        <button class="ghost ignite" id="btnIgnite">点燃</button>
+        <label class="gas-wrap">气体
+          <select id="gas" aria-label="通入的气体"></select>
+        </label>
+        <button class="ghost" id="btnClear">清空</button>
+      </div>
+
+      <div class="shelf" id="shelf"></div>
+
+      <div class="card log-card">
+        <h2>反应记录</h2>
+        <ul id="log"><li class="empty">还没发生反应</li></ul>
+      </div>
+
+      <p class="hint">固体放坩埚，气体从上方通入。酒精灯用于加热，喷灯用于高温；点燃只对能燃烧的组合有效。</p>
+    </div>
+  </div>
+
+  <footer>为高三复习自制 · 无需联网，双击 crucible.html 即可打开</footer>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="js/equations-data.js"></script>
+<script src="js/crucible.js"></script>
+<script src="js/embed.js"></script>
+</body>
+</html>

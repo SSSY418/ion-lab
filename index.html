@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<title>化学实验台 1.0.1</title>
+<style>
+  :root{
+    --paper:#f3efe3;
+    --card:#fffdf6;
+    --ink:#1c2a25;
+    --muted:#6d7568;
+    --line:#e2dbc9;
+    --accent:#0c6b56;
+    --accent-ink:#084d3e;
+    --radius:12px;
+    --shadow:0 2px 8px rgba(0,0,0,.06);
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --divider:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;width:100%;overflow:hidden}
+  html{background:var(--paper);position:fixed;inset:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);font-size:14px;line-height:1.6;
+    background:
+      radial-gradient(1100px 480px at 88% -10%, rgba(12,107,86,.10), transparent 60%),
+      radial-gradient(900px 400px at -10% 8%, rgba(180,120,30,.07), transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    position:fixed;inset:0;
+  }
+
+  .top{
+    flex:0 0 auto;display:flex;align-items:center;gap:14px;
+    padding:8px 14px;border-bottom:1px solid var(--line);
+    background:rgba(247,243,232,.9);backdrop-filter:blur(6px);
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .brand h1{font-size:22px;line-height:1;margin:0;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+  .kicker{font-size:11px;color:var(--accent);letter-spacing:.12em;white-space:nowrap}
+  .brand .ver{font-size:12px;color:var(--accent);letter-spacing:.06em;margin-left:6px;vertical-align:2px;font-weight:600}
+
+  .modes{display:flex;gap:4px;background:#e9e3d4;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .mode{
+    appearance:none;font:inherit;font-size:13px;font-weight:600;color:#5c655b;
+    background:transparent;border:0;border-radius:999px;padding:6px 13px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+    transition:background 200ms var(--ease),color 200ms var(--ease);
+  }
+  .mode svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mode[aria-pressed="true"]{background:#1c2a25;color:#fdfbf3}
+  .mode:hover{background:rgba(28,42,37,.08)}
+  .mode[aria-pressed="true"]:hover{background:#1c2a25}
+
+  .links{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px}
+  .links a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(12,107,86,.3);padding-bottom:1px}
+  .links a:hover{border-color:var(--accent)}
+  .rotate{
+    appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--accent-ink);
+    background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:5px 11px;cursor:pointer;
+  }
+  .rotate[hidden]{display:none}
+
+  .rotate-gate{
+    position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+    background:rgba(243,239,227,.97);padding:24px;
+  }
+  .rotate-gate[hidden]{display:none}
+  .gate-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:26px 24px;max-width:320px;text-align:center;
+  }
+  .gate-card svg{width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .gate-card h2{font-size:20px;margin:10px 0 6px}
+  .gate-card p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.7}
+  .gate-card button{
+    appearance:none;font:inherit;font-size:14px;font-weight:700;color:#fdfbf3;background:#1c2a25;
+    border:0;border-radius:999px;padding:10px 20px;cursor:pointer;
+  }
+  .gate-card .gate-hint{font-size:11.5px;color:#9a9a8a;margin:12px 0 0}
+
+  .shell{
+    position:relative;
+    flex:1 1 auto;min-height:0;display:grid;gap:0;padding:10px 12px 8px;
+    grid-template-columns:max(16.667%, 150px) var(--divider) minmax(0,1fr) var(--divider) max(16.667%, 130px);
+  }
+  .shell.right-collapsed{grid-template-columns:max(16.667%, 150px) var(--divider) minmax(0,1fr) var(--divider)}
+  .shell.right-collapsed #side{display:none}
+  .shell.left-collapsed{grid-template-columns:var(--divider) minmax(0,1fr) var(--divider) max(16.667%, 130px)}
+  .shell.left-collapsed #logSide{display:none}
+  .shell.left-collapsed.right-collapsed{grid-template-columns:var(--divider) minmax(0,1fr) var(--divider)}
+
+  .center{display:flex;flex-direction:column;min-height:0;min-width:0;gap:8px}
+
+  .stage{position:relative;flex:1 1 auto;min-height:0;min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+  .frame{position:absolute;inset:0}
+  .frame iframe{width:100%;height:100%;border:0;background:var(--paper);display:block}
+
+  .divider{display:flex;align-items:center;justify-content:center;min-width:0}
+  .side-toggle{
+    appearance:none;width:22px;height:52px;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line);border-radius:8px;
+    color:var(--accent-ink);cursor:pointer;box-shadow:var(--shadow);
+    transition:background 120ms var(--ease),border-color 120ms var(--ease);
+  }
+  .side-toggle:hover{background:#eef6f2;border-color:#cfe4db}
+  .side-toggle svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease)}
+  .side-toggle[aria-expanded="false"] svg{transform:rotate(180deg)}
+  .divider-left .side-toggle svg{transform:rotate(180deg)}
+  .divider-left .side-toggle[aria-expanded="false"] svg{transform:none}
+
+  .side{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .log-list{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:60px;min-width:0;flex:1 1 auto;scrollbar-width:thin}
+  .log-item{padding:7px 4px;border-bottom:1px dashed #ece5d4}
+  .log-item code{display:block;font-family:"Cambria","Times New Roman",serif;font-size:12px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .log-item small{display:block;font-size:10.5px;color:#8d9184;margin-top:1px}
+  .log-item.empty{color:#9a9a8a;font-size:12px;padding:12px 2px;border-bottom:0}
+  .log-clear{
+    appearance:none;border:0;background:transparent;color:var(--accent);font:inherit;
+    font-size:11px;font-weight:600;cursor:pointer;padding:0;
+  }
+  .log-clear:hover{text-decoration:underline}
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:10px 11px;min-height:0;min-width:0;
+    display:flex;flex-direction:column;height:100%;
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex:0 0 auto}
+  .head-actions{display:flex;align-items:center;gap:6px}
+  .panel-close{
+    display:none;appearance:none;font:inherit;font-size:11.5px;font-weight:600;
+    color:var(--accent-ink);background:#eef6f2;border:1px solid #cfe4db;
+    border-radius:999px;padding:3px 8px;line-height:1.2;cursor:pointer;
+  }
+  .mobile-only{display:none}
+  .panel h2{font-size:16px;margin:0 0 4px;font-weight:700}
+  .count{font-size:11px;color:var(--muted);white-space:nowrap}
+
+  .search{
+    width:100%;height:30px;border-radius:8px;border:1px solid #d9d2be;background:#fffdf6;
+    font:inherit;font-size:12.5px;padding:0 9px;outline:none;margin:2px 0 6px;flex:0 0 auto;
+  }
+  .search:focus{border-color:#9dc9bb;box-shadow:0 0 0 3px rgba(12,107,86,.12)}
+
+  .cats{display:flex;gap:4px;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin;min-width:0;flex:0 0 auto}
+  .cat{
+    appearance:none;font:inherit;font-size:11px;font-weight:600;color:#5c655b;white-space:nowrap;
+    background:#f8f4e8;border:1px solid #e2dbc9;border-radius:999px;padding:3px 8px;cursor:pointer;
+  }
+  .cat[aria-pressed="true"]{background:#1c2a25;border-color:#1c2a25;color:#fdfbf3}
+
+  .eq-list{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:60px;min-width:0;flex:1 1 auto;scrollbar-width:thin}
+  .eq-item{padding:7px 5px;border-bottom:1px dashed #ece5d4;cursor:pointer;border-radius:6px}
+  .eq-item:hover{background:#f7f2e5}
+  .eq-item[aria-selected="true"]{background:#eef6f2}
+  .eq-item code{display:block;font-family:"Cambria","Times New Roman",serif;font-size:12.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .eq-item small{display:block;font-size:10.5px;color:#8d9184;margin-top:1px}
+
+  .detail{border-top:1px solid var(--line);padding-top:7px;margin-top:6px;font-size:11.5px;color:var(--muted);min-height:40px;flex:0 0 auto}
+  .detail code{font-family:"Cambria","Times New Roman",serif;font-size:12.5px;color:var(--ink);display:block;margin-bottom:2px}
+  .detail b{color:var(--accent-ink);font-weight:600}
+
+  .tray{
+    flex:0 0 clamp(170px, 24vh, 300px);
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--card);box-shadow:var(--shadow);
+    padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-height:0;
+  }
+  .tray-cats{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;min-width:0;flex:0 0 auto}
+  .tray-cat{
+    appearance:none;font:inherit;font-size:11px;font-weight:600;color:#5c655b;white-space:nowrap;
+    background:#f8f4e8;border:1px solid #e2dbc9;border-radius:999px;padding:3px 9px;cursor:pointer;
+  }
+  .tray-cat[aria-pressed="true"]{background:#1c2a25;border-color:#1c2a25;color:#fdfbf3}
+  .tray-chips{
+    flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;
+    gap:5px;overflow-y:auto;padding:2px 2px 2px 0;scrollbar-width:thin;
+  }
+  .chip{
+    appearance:none;font:inherit;cursor:pointer;flex:0 0 auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:58px;padding:6px 10px;border-radius:9px;background:#fffdf6;border:1px solid #e6dec9;
+    transition:background 120ms var(--ease),transform 120ms var(--ease);
+  }
+  .chip:hover{background:#f2ebd9;transform:translateY(-1px)}
+  .chip .f{font-family:"Cambria","Times New Roman",serif;font-size:12.5px;font-weight:700;line-height:1.2}
+  .chip .n{font-size:9.5px;color:#8d9184;line-height:1.2}
+
+  @media (max-width:760px){
+    .top{gap:8px;padding:6px 10px}
+    .brand h1{font-size:18px}
+    .kicker{display:none}
+    .mode{padding:5px 9px}
+    .mode span{display:none}
+    .links{gap:8px;font-size:12px}
+    .shell{padding:8px 8px 4px;grid-template-columns:max(16.667%, 112px) 10px minmax(0,1fr) 10px max(16.667%, 130px)}
+    .panel{padding:8px}
+    .eq-item code{font-size:11.5px}
+    .tray{flex:0 0 clamp(150px, 26vh, 280px);padding:6px 8px}
+    .chip{min-width:50px;padding:4px 7px}
+  }
+
+  @media (pointer: coarse){
+    .chip{min-height:46px;min-width:58px}
+    .tray-cat{min-height:32px;padding:5px 11px}
+    .mode{min-height:42px}
+    .side-toggle{width:28px;height:56px}
+    .search{height:38px}
+    .eq-item{padding:10px 6px}
+    .log-clear{min-height:32px;padding:4px 6px}
+  }
+
+  html{overscroll-behavior:none}
+  button{ touch-action: manipulation; }
+  canvas{ touch-action: none; }
+
+  @media (max-height: 520px){
+    .top{padding:3px 8px;gap:6px}
+    .brand h1{font-size:15px}
+    .kicker{display:none}
+    .mode{padding:3px 7px;font-size:11.5px;min-height:34px}
+    .mode svg{width:16px;height:16px}
+    .links{font-size:11px;gap:8px}
+    .side-toggle{height:44px;width:20px}
+    .shell{padding:6px 8px;grid-template-columns:max(16.667%, 118px) 10px minmax(0,1fr) 10px max(16.667%, 118px)}
+    .shell.right-collapsed{grid-template-columns:max(16.667%, 118px) 10px minmax(0,1fr) 10px}
+    .shell.left-collapsed{grid-template-columns:10px minmax(0,1fr) 10px max(16.667%, 118px)}
+    .shell.left-collapsed.right-collapsed{grid-template-columns:10px minmax(0,1fr) 10px}
+    .tray{flex:0 0 86px;padding:4px 8px}
+    .tray-cat{min-height:24px;padding:2px 7px;font-size:10.5px}
+    .chip{min-height:34px;padding:3px 7px}
+    .chip .f{font-size:11.5px}
+    .chip .n{font-size:9px}
+    .panel{padding:6px 8px}
+    .panel h2{font-size:13px}
+    .search{height:26px;font-size:11.5px}
+    .eq-item code{font-size:11px}
+    .detail{display:none}
+  }
+
+  @media (max-width: 900px){
+    .mobile-only{
+      display:inline-flex;align-items:center;
+      appearance:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--accent-ink);
+      background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:4px 9px;cursor:pointer;
+    }
+    .shell{display:block;padding:6px 8px}
+    .center{display:flex;flex-direction:row;height:100%;gap:8px;min-height:0}
+    .stage{flex:1 1 auto;height:100%;min-width:0}
+    .tray{flex:0 0 23%;width:23%;height:100%;padding:5px;overflow:hidden}
+    .tray-cats{flex-wrap:nowrap;overflow-x:auto;gap:3px}
+    .tray-cat{min-height:22px;padding:2px 6px;font-size:10px}
+    .tray-chips{flex-direction:column;flex-wrap:nowrap;overflow-y:auto;gap:4px}
+    .chip{width:100%;min-height:40px;flex-direction:row;justify-content:space-between;padding:3px 7px}
+    .chip .f{font-size:11px}
+    .chip .n{font-size:9px}
+    .divider{display:none}
+    #logSide,#side{
+      position:absolute;top:6px;bottom:6px;right:8px;width:calc((100% - 16px) * 0.23);z-index:50;
+      display:none;background:var(--paper);
+    }
+    #logSide.open,#side.open{display:flex!important}
+    .panel-close{display:inline-flex}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <h1>化学实验台<span class="ver">1.0.1</span></h1>
+  </div>
+
+  <nav class="modes" role="tablist" aria-label="场景">
+    <button class="mode" data-mode="solution" aria-pressed="true" title="溶液">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l-1 6v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8L6 4z"/><path d="M6.5 12h11"/></svg>
+      <span>溶液</span>
+    </button>
+    <button class="mode" data-mode="ion" aria-pressed="false" title="离子">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="3"/><circle cx="16" cy="9" r="3"/><path d="M10.5 12.5 13.5 11.5"/></svg>
+      <span>离子</span>
+    </button>
+  </nav>
+
+  <div class="links">
+    <button class="mobile-only" id="openLog">记录</button>
+    <button class="mobile-only" id="openEq">方程</button>
+  </div>
+</header>
+
+<main class="shell" id="shell">
+  <aside class="side" id="logSide">
+    <section class="panel">
+      <div class="panel-head"><h2>反应记录</h2><span class="head-actions"><button class="log-clear" id="logClear">清空</button><button class="panel-close" id="logClose">物质</button></span></div>
+      <ul class="log-list" id="logList"><li class="log-item empty">还没发生反应</li></ul>
+    </section>
+  </aside>
+
+  <div class="divider divider-left">
+    <button class="side-toggle" id="leftToggle" aria-expanded="true" aria-controls="logSide" title="收起反应记录">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="center">
+    <section class="stage" id="stage" aria-label="实验场景">
+      <div class="frame" data-mode="solution"><iframe data-src="embed.html?v=3" title="溶液场景"></iframe></div>
+      <div class="frame" data-mode="ion" hidden><iframe data-src="embed-ion.html?v=3" title="离子场景"></iframe></div>
+    </section>
+
+    <footer class="tray" aria-label="物质选项">
+      <div class="tray-cats" id="trayCats"></div>
+      <div class="tray-chips" id="trayChips"></div>
+    </footer>
+  </div>
+
+  <div class="divider divider-right">
+    <button class="side-toggle" id="sideToggle" aria-expanded="true" aria-controls="side" title="收起方程式栏">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <aside class="side" id="side">
+    <section class="panel">
+      <div class="panel-head"><h2>方程式库</h2><span class="head-actions"><span class="count" id="eqCount"></span><button class="panel-close" id="eqClose">物质</button></span></div>
+      <input class="search" id="eqSearch" type="search" placeholder="搜：铁、硫酸铜…" autocomplete="off">
+      <div class="cats" id="eqCats"></div>
+      <ul class="eq-list" id="eqList"></ul>
+      <div class="detail" id="eqDetail"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="rotate-gate" id="rotateGate" hidden>
+  <div class="gate-card">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="23" y="7" width="18" height="40" rx="4"/>
+      <path d="M9 38a23 23 0 0 0 38 0"/>
+      <path d="m38 34 8 4-2-8"/>
+    </svg>
+    <h2>请横屏使用</h2>
+    <p>实验台按横屏排布：左侧反应记录、右侧方程式库、下方物质栏。</p>
+    <button id="gateBtn">全屏并横屏</button>
+    <p class="gate-hint" id="gateHint">浏览器不支持自动横屏时，请手动把手机横过来。</p>
+  </div>
+</div>
+
+<script src="js/equations-data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

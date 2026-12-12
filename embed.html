@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>溶液内嵌</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;position:fixed;inset:0}
+  body{background:#f3efe3;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  #lab2{display:block;width:100%;height:100%}
+  .toolbar{
+    position:fixed;top:8px;right:8px;z-index:20;
+    display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;
+    background:rgba(255,253,246,.95);border:1px solid #e2dbc9;border-radius:999px;
+    padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.10);
+  }
+  .seg{display:flex;background:#e9e3d4;border:1px solid #e2dbc9;border-radius:999px;padding:2px;gap:2px}
+  .heat-toggle{
+    appearance:none;font:inherit;font-size:12px;font-weight:600;border:0;background:transparent;
+    color:#5c655b;border-radius:999px;padding:5px 8px;cursor:pointer;
+  }
+  .heat-toggle[aria-pressed="true"]{background:#1c2a25;color:#fdfbf3}
+  .ghost{
+    appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:#084d3e;
+    background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:5px 10px;cursor:pointer;
+  }
+  .ghost[aria-pressed="true"]{background:#1c2a25;color:#fdfbf3;border-color:#1c2a25}
+  .ignite{background:#fdece3;border-color:#eec8b3;color:#9c3d1e}
+  .hidden{display:none!important}
+  @media (max-width:900px){
+    .toolbar{top:4px;right:4px;padding:2px 4px;gap:2px;border-radius:14px}
+    .seg{padding:1px}
+    .heat-toggle{font-size:10.5px;padding:4px 5px}
+    .ghost{font-size:10.5px;padding:4px 7px}
+  }
+</style>
+</head>
+<body>
+<canvas id="lab2" aria-label="溶液反应"></canvas>
+
+<div class="toolbar" id="toolbar">
+  <div class="seg" role="group" aria-label="火候">
+    <button class="heat-toggle" data-level="1" aria-pressed="true">熄灭</button>
+    <button class="heat-toggle" data-level="2" aria-pressed="false">酒精灯</button>
+    <button class="heat-toggle" data-level="3" aria-pressed="false">喷灯</button>
+  </div>
+  <button class="ghost ignite" id="btnIgnite">点燃</button>
+  <button class="ghost" id="btnPower" aria-pressed="false">通电</button>
+  <button class="ghost" id="btnClear">清空</button>
+</div>
+
+<div class="hidden" aria-hidden="true">
+  <p id="status"></p>
+  <ul id="log"></ul>
+  <div id="shelf"></div>
+  <div id="cats"></div>
+  <input id="search">
+</div>
+
+<script src="js/equations-data.js"></script>
+<script src="js/data/substances.js"></script>
+<script src="js/render/substance.js"></script>
+<script src="js/lab2.js"></script>
+</body>
+</html>
