@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>化学方程式库 · 高中化学</title>
+<style>
+  :root{
+    --paper:#f3efe3;
+    --card:#fffdf6;
+    --ink:#1c2a25;
+    --muted:#6d7568;
+    --line:#e2dbc9;
+    --accent:#0c6b56;
+    --accent-ink:#084d3e;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(28,42,37,.06), 0 8px 24px -12px rgba(28,42,37,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:var(--paper)}
+  body{
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12,107,86,.10), transparent 60%),
+      radial-gradient(900px 400px at -10% 10%, rgba(180,120,30,.08), transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--accent);
+    background:rgba(12,107,86,.08);border:1px solid rgba(12,107,86,.18);
+    padding:3px 10px;border-radius:999px;margin:0 0 10px;
+  }
+  h1{font-size:clamp(30px,6.4vw,44px);line-height:1.12;margin:0 0 8px;letter-spacing:.01em;font-weight:800}
+  .lede{margin:0;color:var(--muted);font-size:15px;max-width:36em}
+  .back{margin:10px 0 0;font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .back a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(12,107,86,.3)}
+  .back a:hover{border-color:var(--accent)}
+
+  /* ---------- 搜索 ---------- */
+  .searchbar{
+    position:sticky;top:0;z-index:5;margin:16px -18px 0;padding:10px 18px 10px;
+    background:rgba(243,239,227,.92);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(226,219,201,.6);
+  }
+  .search{position:relative}
+  #q{
+    width:100%;height:46px;border-radius:13px;border:1px solid #d9d2be;
+    background:var(--card);color:var(--ink);font:inherit;font-size:15px;
+    padding:0 44px 0 14px;outline:none;
+    box-shadow:0 1px 2px rgba(28,42,37,.05);
+  }
+  #q::placeholder{color:#a09b8b}
+  #q:focus{border-color:#9dc9bb;box-shadow:0 0 0 3px rgba(12,107,86,.12)}
+  #q::-webkit-search-cancel-button{display:none}
+  .clear{
+    position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;
+    border:0;background:#eee8d8;color:#6d7568;font-size:18px;line-height:1;
+    cursor:pointer;display:grid;place-items:center;
+  }
+  .clear:hover{background:#e5ddc9}
+
+  .cats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+  .chip{
+    appearance:none;font:inherit;font-size:12.5px;font-weight:600;color:#5c655b;
+    background:#f8f4e8;border:1px solid #e2dbc9;border-radius:999px;
+    padding:5px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  }
+  .chip .n{font-size:10.5px;font-weight:600;color:#9a9a8a}
+  .chip:hover{background:#f1ebd9}
+  .chip[aria-pressed="true"]{background:#1c2a25;border-color:#1c2a25;color:#fdfbf3}
+  .chip[aria-pressed="true"] .n{color:#c9d2c8}
+
+  .meta{margin:12px 0 10px;font-size:12.5px;color:#8d9184}
+
+  /* ---------- 列表 ---------- */
+  .list{display:grid;gap:10px}
+  .eq-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 15px 13px;box-shadow:0 1px 2px rgba(28,42,37,.04);
+    transition:box-shadow .15s, transform .15s;
+  }
+  .eq-card:hover{box-shadow:var(--shadow)}
+  .eq-card .meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+  .cat{font-size:11px;color:#8d9184}
+  .type{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.02em}
+  .t-combine{background:#fdf1db;color:#8a5a10}
+  .t-decomp{background:#efe9f8;color:#6b4b9a}
+  .t-replace{background:#e5eefb;color:#2f5d9e}
+  .t-meta{background:#e7f3ea;color:#2c6b45}
+  .t-redox{background:#fbe9e2;color:#9c3d1e}
+  .t-add{background:#fdeee3;color:#9a4b12}
+  .t-ester{background:#f3e9f7;color:#6a3f86}
+  .t-hydro{background:#e8f1f7;color:#2f5f7e}
+  .cond{
+    font-size:10.5px;color:#7a5a12;background:#f8efd8;border:1px solid #ecdcb8;
+    padding:1px 7px;border-radius:999px;
+  }
+  .names{margin:2px 0 1px;font-size:13px;color:#3f4a3e;line-height:1.55}
+  .eq{
+    font-family:"Cambria","Times New Roman",serif;
+    font-size:19px;line-height:1.55;margin:0 0 3px;color:var(--ink);
+    overflow-wrap:break-word;
+  }
+  .phen{margin:0;font-size:12.5px;color:#7c8276;line-height:1.55}
+  .replay{
+    display:inline-block;margin-top:7px;font-size:12px;font-weight:600;
+    color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(12,107,86,.3);
+  }
+  .replay:hover{border-color:var(--accent)}
+
+  .empty{
+    text-align:center;padding:38px 16px;color:#7c8276;
+    border:1.5px dashed #ddd5c0;border-radius:14px;background:rgba(255,253,246,.5);
+  }
+  .empty p{margin:0;font-size:15px}
+  .empty .sub{font-size:12.5px;margin-top:6px;color:#9a9a8a}
+
+  footer{margin-top:22px;font-size:12px;color:#94978b;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">高中化学 · 方程式库</p>
+    <h1>化学方程式</h1>
+    <p class="lede">每条先写物质反应，再给化学方程式。按类别筛，或搜物质名、化学式。</p>
+    <p class="back">
+      <a href="index.html">← 离子实验台</a>
+      <a href="lab2.html">全物质 2.0</a>
+      <a href="lab.html">综合 1.0</a>
+      <a href="beaker.html">离子烧杯</a>
+      <a href="matter.html">物质烧杯</a>
+      <a href="crucible.html">坩埚</a>
+      <a href="solid.html">固体反应盘</a>
+    </p>
+  </header>
+
+  <div class="searchbar">
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="搜物质或化学式：铁、Fe、盐酸、CuO…">
+      <button class="clear" id="clear" hidden aria-label="清空">×</button>
+    </div>
+  </div>
+
+  <div class="cats" id="cats" role="group" aria-label="按类别筛选"></div>
+
+  <p class="meta" id="meta"></p>
+  <div class="list" id="list"></div>
+
+  <footer>
+    方程式由脚本自动配平校验；可逆反应用 ⇌ 表示，条件标在每条上方。
+  </footer>
+</div>
+
+<script src="js/equations-data.js"></script>
+<script src="js/equations.js"></script>
+</body>
+</html>

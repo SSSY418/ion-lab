@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>离子烧杯 · 高中化学</title>
+<style>
+  :root{
+    --paper:#f3efe3;
+    --card:#fffdf6;
+    --ink:#1c2a25;
+    --muted:#6d7568;
+    --line:#e2dbc9;
+    --accent:#0c6b56;
+    --accent-ink:#084d3e;
+    --cation-bg:#fbead2;
+    --cation-line:#eed2a9;
+    --cation-ink:#8a4b06;
+    --anion-bg:#ddefea;
+    --anion-line:#b6ddd4;
+    --anion-ink:#0a5a4b;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(28,42,37,.06), 0 8px 24px -12px rgba(28,42,37,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:var(--paper)}
+  body{
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12,107,86,.10), transparent 60%),
+      radial-gradient(900px 400px at -10% 10%, rgba(180,120,30,.08), transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 48px}
+
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--accent);
+    background:rgba(12,107,86,.08);border:1px solid rgba(12,107,86,.18);
+    padding:3px 10px;border-radius:999px;margin:0 0 10px;
+  }
+  h1{font-size:clamp(30px,6.4vw,44px);line-height:1.12;margin:0 0 8px;letter-spacing:.01em;font-weight:800}
+  .lede{margin:0;color:var(--muted);font-size:15px;max-width:34em}
+  .back{margin:10px 0 0;font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .back a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(12,107,86,.3)}
+  .back a:hover{border-color:var(--accent)}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  .lab{display:grid;gap:16px;margin-top:20px}
+  @media (min-width:900px){
+    .lab{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}
+    .stage-card{position:sticky;top:16px}
+  }
+
+  /* ---------- 烧杯 ---------- */
+  .stage-card{padding:10px 10px 0;overflow:hidden}
+  #beaker{
+    display:block;width:100%;height:clamp(290px,46vh,430px);
+    border-radius:12px;touch-action:none;cursor:grab;
+    user-select:none;-webkit-user-select:none;
+  }
+  .status{
+    margin:0 -10px;padding:10px 16px 12px;font-size:13px;color:var(--muted);
+    border-top:1px dashed var(--line);min-height:42px;
+  }
+
+  /* ---------- 工具栏 ---------- */
+  .side{display:grid;gap:14px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  .ghost{
+    appearance:none;font:inherit;font-size:13px;font-weight:600;color:var(--accent-ink);
+    background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:7px 13px;cursor:pointer;
+  }
+  .ghost:hover{background:#e3f1eb}
+  .ghost:active{transform:translateY(1px)}
+  .ghost[aria-pressed="true"]{background:#1c2a25;color:#fdfbf3;border-color:#1c2a25}
+
+  /* ---------- 离子盘 ---------- */
+  .palette h2{
+    display:flex;align-items:baseline;gap:8px;font-size:14px;margin:0 0 9px;
+    font-weight:700;letter-spacing:.02em;
+  }
+  .palette h2 span{font-size:10px;letter-spacing:.18em;color:#a8a291;font-weight:600}
+  .palette + .palette{margin-top:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    appearance:none;font:inherit;cursor:pointer;border-radius:12px;padding:8px 10px;
+    font-size:15px;font-weight:600;line-height:1.1;border:1px solid transparent;
+    display:inline-flex;align-items:center;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .chip.c{background:var(--cation-bg);border-color:var(--cation-line);color:var(--cation-ink)}
+  .chip.a{background:var(--anion-bg);border-color:var(--anion-line);color:var(--anion-ink)}
+  .chip:hover{transform:translateY(-1px)}
+  .chip.pulse{animation:pop .3s ease}
+  @keyframes pop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .chip .cnt{
+    min-width:17px;height:17px;padding:0 4px;margin-left:6px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:700;background:rgba(28,42,37,.08);color:inherit;
+  }
+  .chip.has .cnt{background:#1c2a25;color:#fdfbf3}
+
+  /* ---------- 记录 ---------- */
+  .log-card{padding:14px 16px}
+  .log-card h2{margin:0 0 4px;font-size:13px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  #log{
+    list-style:none;margin:0;padding:0;max-height:230px;overflow-y:auto;
+  }
+  #log .empty{color:#9a9a8a;font-size:13px;padding:12px 0}
+  .log-item{
+    display:flex;gap:9px;align-items:flex-start;padding:8px 0;
+    border-bottom:1px dashed #ece5d4;
+  }
+  .log-item:last-child{border-bottom:0}
+  .log-item .dot{
+    width:9px;height:9px;border-radius:50%;flex:0 0 9px;margin-top:6px;
+    border:1px solid rgba(0,0,0,.12);
+  }
+  .log-item code{
+    display:block;font-family:"Cambria","Times New Roman",serif;font-size:14px;color:var(--ink);
+  }
+  .log-item small{display:block;font-size:11.5px;color:#8d9184;margin-top:1px}
+  .log-item.info .dot{background:#cfc7b3;border-color:#bdb59f}
+  .log-item.info small{color:#7c8276}
+
+  .hint{margin:0;font-size:12.5px;color:#8d9184;line-height:1.7}
+
+  footer{margin-top:24px;font-size:12px;color:#94978b}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">高中化学 · 离子反应</p>
+    <h1>离子烧杯</h1>
+    <p class="lede">点下面的离子投进去，它们会自己游动。按住拖动、松手甩出去，也会带着速度飞。</p>
+    <p class="back"><a href="index.html">← 回到离子实验台</a><a href="lab.html">综合实验台</a><a href="matter.html">物质烧杯</a><a href="crucible.html">坩埚</a><a href="solid.html">固体反应盘</a><a href="equations.html">方程式库</a></p>
+  </header>
+
+  <div class="lab">
+    <section class="card stage-card">
+      <canvas id="beaker" aria-label="离子烧杯模拟"></canvas>
+      <p class="status" id="status" aria-live="polite">烧杯是空的，从下面投离子。</p>
+    </section>
+
+    <div class="side">
+      <div class="toolbar">
+        <button class="ghost" id="btnClear">清空</button>
+        <button class="ghost" id="btnPause" aria-pressed="false">暂停</button>
+        <button class="ghost" id="btnNeutral">中和演示</button>
+      </div>
+
+      <div class="palettes">
+        <div class="palette">
+          <h2>阳离子 <span>CATIONS</span></h2>
+          <div class="chips" id="chipsC"></div>
+        </div>
+        <div class="palette">
+          <h2>阴离子 <span>ANIONS</span></h2>
+          <div class="chips" id="chipsA"></div>
+        </div>
+      </div>
+
+      <div class="card log-card">
+        <h2>反应记录</h2>
+        <ul id="log"><li class="empty">还没发生反应</li></ul>
+      </div>
+
+      <p class="hint">一个圆点 = 一个离子；按住拖动、松手甩出。沉淀会沉底，气体冒泡后消失。<br>Na⁺、NO₃⁻ 是旁观离子；H⁺ 不足时 CO₃²⁻ 先变成 HCO₃⁻，再加酸才冒泡。</p>
+    </div>
+  </div>
+
+  <footer>为高三复习自制 · 无需联网，双击 beaker.html 即可打开</footer>
+</div>
+
+<script src="js/beaker-rules.js"></script>
+<script src="js/beaker.js"></script>
+<script src="js/embed.js"></script>
+</body>
+</html>

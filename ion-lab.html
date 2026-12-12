@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>离子实验台 · 高中化学</title>
+<style>
+  :root{
+    --paper:#f3efe3;
+    --card:#fffdf6;
+    --ink:#1c2a25;
+    --muted:#6d7568;
+    --line:#e2dbc9;
+    --accent:#0c6b56;
+    --accent-ink:#084d3e;
+    --cation-bg:#fbead2;
+    --cation-line:#eed2a9;
+    --cation-ink:#8a4b06;
+    --anion-bg:#ddefea;
+    --anion-line:#b6ddd4;
+    --anion-ink:#0a5a4b;
+    --bad:#b4441f;
+    --good:#1f7a45;
+    --warn:#a16207;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(28,42,37,.06), 0 8px 24px -12px rgba(28,42,37,.18);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{background:var(--paper)}
+  body{
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(12,107,86,.10), transparent 60%),
+      radial-gradient(900px 400px at -10% 10%, rgba(180,120,30,.08), transparent 55%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+
+  header{margin-bottom:18px}
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--accent);
+    background:rgba(12,107,86,.08);border:1px solid rgba(12,107,86,.18);
+    padding:3px 10px;border-radius:999px;margin:0 0 10px;
+  }
+  h1{
+    font-size:clamp(30px,6.4vw,44px);line-height:1.12;margin:0 0 8px;
+    letter-spacing:.01em;font-weight:800;
+  }
+  .lede{margin:0;color:var(--muted);font-size:15px;max-width:34em}
+  .xref{margin:10px 0 0;font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
+  .xref a{
+    color:var(--accent);font-weight:600;text-decoration:none;
+    border-bottom:1px solid rgba(12,107,86,.3);padding-bottom:1px;
+  }
+  .xref a:hover{border-color:var(--accent)}
+
+  .tabs{
+    display:flex;gap:6px;background:#e9e3d4;border:1px solid var(--line);
+    padding:5px;border-radius:14px;width:fit-content;margin:20px 0 18px;
+  }
+  .tabs button{
+    appearance:none;border:0;background:transparent;color:var(--muted);
+    font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:10px;
+    cursor:pointer;
+  }
+  .tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+  .layout{display:block}
+  #panel-quiz{max-width:680px;margin:0 auto}
+  @media (min-width:900px){
+    #panel-lab{
+      display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+      gap:22px;align-items:start;
+    }
+    .stage-wrap{position:sticky;top:18px}
+    .palettes{margin-top:0;gap:18px}
+    .hint{margin-top:14px}
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- 舞台 ---------- */
+  .stage{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:22px 10px;min-height:178px;position:relative;overflow:hidden;
+  }
+  .slot{
+    flex:0 1 150px;min-width:104px;height:112px;border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:1.5px dashed #cfc7b3;background:#faf6ea;color:var(--muted);
+    transition:transform .38s cubic-bezier(.2,.8,.2,1), background .2s, border-color .2s;
+  }
+  .slot .ion{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:.01em}
+  .slot .nm{font-size:12px;color:var(--muted)}
+  .slot .ph{font-size:13px;color:#9a9a8a}
+  .slot.c.filled{
+    border:1.5px solid var(--cation-line);background:var(--cation-bg);color:var(--cation-ink);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .slot.a.filled{
+    border:1.5px solid var(--anion-line);background:var(--anion-bg);color:var(--anion-ink);
+  }
+  .slot.c.filled .nm{color:#a06a25}
+  .slot.a.filled .nm{color:#2f7a6c}
+
+  .join{
+    flex:0 0 34px;width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    font-size:21px;font-weight:400;color:#b3ae9c;
+    background:var(--card);border:1px solid var(--line);
+    position:relative;z-index:3;
+    transition:color .2s, transform .3s, background .2s, border-color .2s;
+  }
+  .stage.react .slot.c{transform:translateX(10px) rotate(-1.5deg)}
+  .stage.react .slot.a{transform:translateX(-10px) rotate(1.5deg)}
+  .stage.react .join{
+    color:#fff;background:var(--bad);border-color:var(--bad);transform:scale(1.08);
+  }
+  .stage.react::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(180,68,31,.16), transparent 42%);
+    animation:flash .9s ease-out;
+  }
+  @keyframes flash{0%{opacity:0;transform:scale(.6)}45%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+
+  .stage-actions{display:flex;gap:8px;justify-content:center;padding:0 14px 16px}
+  .ghost{
+    appearance:none;font:inherit;font-size:13px;font-weight:600;color:var(--accent-ink);
+    background:#eef6f2;border:1px solid #cfe4db;border-radius:999px;padding:7px 14px;cursor:pointer;
+  }
+  .ghost:hover{background:#e3f1eb}
+  .ghost:active{transform:translateY(1px)}
+
+  /* ---------- 结果 ---------- */
+  .result{padding:18px 18px 16px;margin-top:14px}
+  .result .empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 6px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+    padding:4px 10px;border-radius:999px;letter-spacing:.02em;
+  }
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .badge.no{color:var(--bad);background:rgba(180,68,31,.09);border:1px solid rgba(180,68,31,.22)}
+  .badge.yes{color:var(--good);background:rgba(31,122,69,.09);border:1px solid rgba(31,122,69,.22)}
+  .badge.slight{color:var(--warn);background:rgba(161,98,7,.10);border:1px solid rgba(161,98,7,.24)}
+
+  .phen{margin:12px 0 2px;font-size:16px;font-weight:600}
+  .eq-label{
+    font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;
+    margin:14px 0 4px;
+  }
+  .eq{
+    font-family:"Cambria","Times New Roman",serif;font-size:20px;line-height:1.5;
+    padding:10px 12px;border-radius:12px;background:#f6f1e2;border:1px solid #e9e1cd;
+    overflow-x:auto;white-space:nowrap;
+  }
+  .eq:empty{display:none}
+  .why{margin:12px 0 0;font-size:14px;color:#4d574d}
+  .tip{
+    margin:10px 0 0;font-size:13.5px;color:#6b4a12;background:#fdf3de;
+    border-left:3px solid #e0b25f;padding:8px 10px;border-radius:0 8px 8px 0;
+  }
+  .tip:empty{display:none}
+
+  /* ---------- 离子盘 ---------- */
+  .palettes{display:grid;gap:14px;margin-top:16px}
+  .palette h2{
+    display:flex;align-items:baseline;gap:8px;font-size:14px;margin:0 0 9px;
+    font-weight:700;letter-spacing:.02em;
+  }
+  .palette h2 span{font-size:10px;letter-spacing:.18em;color:#a8a291;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    appearance:none;font:inherit;cursor:pointer;border-radius:12px;padding:9px 12px;
+    font-size:16px;font-weight:600;line-height:1.1;border:1px solid transparent;
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .chip.c{background:var(--cation-bg);border-color:var(--cation-line);color:var(--cation-ink)}
+  .chip.a{background:var(--anion-bg);border-color:var(--anion-line);color:var(--anion-ink)}
+  .chip:hover{transform:translateY(-1px)}
+  .chip:active{transform:translateY(0)}
+  .chip[aria-pressed="true"]{
+    background:#1c2a25;border-color:#1c2a25;color:#fdfbf3;
+    box-shadow:0 6px 14px -8px rgba(28,42,37,.7);
+  }
+
+  .hint{margin:16px 0 0;font-size:12.5px;color:#8d9184}
+
+  /* ---------- 闯关 ---------- */
+  .quizbar{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .quizbar b{color:var(--ink)}
+  .qcard{padding:18px}
+  .qtext{font-size:17px;font-weight:700;margin:0 0 14px;line-height:1.5}
+  .opts{display:grid;gap:9px}
+  .opt{
+    display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;
+    font:inherit;font-size:15px;line-height:1.5;color:var(--ink);
+    background:#faf7ec;border:1px solid #e7e0cd;border-radius:12px;
+    padding:11px 12px;cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .opt .lt{
+    flex:0 0 22px;height:22px;border-radius:50%;background:#eee7d5;color:#7c7a6a;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .opt:hover:not(:disabled){background:#f3eddc;border-color:#d9d0b8}
+  .opt:disabled{cursor:default}
+  .opt.ok{background:#e8f5ec;border-color:#9ecfae}
+  .opt.ok .lt{background:#1f7a45;color:#fff}
+  .opt.bad{background:#fbebe5;border-color:#e3b3a3}
+  .opt.bad .lt{background:#b4441f;color:#fff}
+  .explain{
+    margin-top:14px;font-size:14px;color:#3f4a3e;background:#f4f1e4;
+    border-radius:12px;padding:12px 14px;border:1px solid #e6dfca;
+  }
+  .explain b{color:var(--accent-ink)}
+  .next{
+    margin-top:14px;width:100%;appearance:none;border:0;border-radius:12px;
+    background:var(--accent);color:#fdfbf3;font:inherit;font-weight:700;font-size:15px;
+    padding:12px;cursor:pointer;
+  }
+  .next:hover{background:var(--accent-ink)}
+  .done{padding:22px;text-align:center}
+  .done .big{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+  .done .msg{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .done .sub{font-size:12px;color:#94978b;margin-top:10px}
+
+  footer{margin-top:26px;font-size:12px;color:#94978b;line-height:1.7}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">高中化学 · 离子反应</p>
+    <h1>离子实验台</h1>
+    <p class="lede">点一个阳离子、一个阴离子，看它们在溶液里会不会“打架”。</p>
+    <p class="xref"><a href="lab2.html">全物质实验台 2.0 →</a><a href="lab.html">综合实验台 1.0 →</a><a href="beaker.html">去烧杯里投离子 →</a><a href="matter.html">物质烧杯 →</a><a href="crucible.html">坩埚 →</a><a href="solid.html">固体反应盘 →</a><a href="equations.html">方程式库 →</a></p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="模式">
+    <button role="tab" id="tab-lab" aria-selected="true" aria-controls="panel-lab">实验台</button>
+    <button role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz">闯关 · 10 题</button>
+  </nav>
+
+  <div class="layout">
+
+    <!-- 实验台 -->
+    <section id="panel-lab" role="tabpanel" aria-labelledby="tab-lab" class="stage-col">
+      <div class="stage-wrap">
+        <div class="card">
+          <div class="stage" id="stage">
+            <div class="slot c" id="slotC"><span class="ph">阳离子</span></div>
+            <div class="join" id="join">+</div>
+            <div class="slot a" id="slotA"><span class="ph">阴离子</span></div>
+          </div>
+          <div class="stage-actions">
+            <button class="ghost" id="btnRandom">随机试一对</button>
+            <button class="ghost" id="btnClear">清空</button>
+          </div>
+        </div>
+
+        <div class="card result" id="result" aria-live="polite">
+          <p class="empty">选好两个离子后，这里会出现现象、离子方程式和一句话解释。</p>
+        </div>
+
+        <p class="hint">只收录中学常见组合；未列出的组合按中学范围视为可共存，微溶物按稀溶液处理。</p>
+      </div>
+
+      <div class="palettes">
+        <div class="palette">
+          <h2>阳离子 <span>CATIONS</span></h2>
+          <div class="chips" id="chipsC"></div>
+        </div>
+        <div class="palette">
+          <h2>阴离子 <span>ANIONS</span></h2>
+          <div class="chips" id="chipsA"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 闯关 -->
+    <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div class="quizbar">
+        <span id="qprog">第 <b>1</b> / 10 题</span>
+        <span>得分 <b id="qscore">0</b></span>
+      </div>
+
+      <div class="card qcard" id="qcard">
+        <p class="qtext" id="qtext"></p>
+        <div class="opts" id="opts"></div>
+        <div class="explain" id="explain" hidden></div>
+        <button class="next" id="next" hidden>下一题 →</button>
+      </div>
+
+      <div class="card done" id="done" hidden>
+        <p style="margin:0;font-size:13px;color:#8d9184;letter-spacing:.1em">本轮得分</p>
+        <p class="big" id="finalscore">0 / 10</p>
+        <p class="msg" id="finalmsg"></p>
+        <button class="next" id="again">再来一轮</button>
+        <p class="sub" id="best"></p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    为高三复习自制 · 无需联网，双击 index.html 即可打开
+  </footer>
+</div>
+
+<script src="js/engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Lab = window.IonLab;
+  if (!Lab) return;
+
+  /* ================= 实验台 ================= */
+  var state = { c: null, a: null };
+  var stage = document.getElementById('stage');
+  var slotC = document.getElementById('slotC');
+  var slotA = document.getElementById('slotA');
+  var join = document.getElementById('join');
+  var result = document.getElementById('result');
+
+  function renderChips(container, ions, kind) {
+    ions.forEach(function (ion) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip ' + (kind === 'c' ? 'c' : 'a');
+      b.textContent = ion.label;
+      b.title = ion.name;
+      b.setAttribute('aria-pressed', 'false');
+      b.dataset.id = ion.id;
+      b.addEventListener('click', function () {
+        state[kind] = state[kind] === ion.id ? null : ion.id;
+        paint();
+      });
+      container.appendChild(b);
+    });
+  }
+
+  renderChips(document.getElementById('chipsC'), Lab.CATIONS, 'c');
+  renderChips(document.getElementById('chipsA'), Lab.ANIONS, 'a');
+
+  function slotHTML(ion, placeholder) {
+    if (!ion) return '<span class="ph">' + placeholder + '</span>';
+    return '<span class="ion">' + ion.label + '</span><span class="nm">' + ion.name + '</span>';
+  }
+
+  function badgeFor(verdict) {
+    if (verdict === 'no') return ['no', '不能大量共存'];
+    if (verdict === 'slight') return ['slight', '微溶：稀溶液可共存'];
+    return ['yes', '可以大量共存'];
+  }
+
+  function paint() {
+    [['c', 'chipsC'], ['a', 'chipsA']].forEach(function (pair) {
+      var box = document.getElementById(pair[1]);
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.id === state[pair[0]]));
+      });
+    });
+
+    var cIon = state.c ? Lab.findIon(state.c) : null;
+    var aIon = state.a ? Lab.findIon(state.a) : null;
+
+    slotC.className = 'slot c' + (cIon ? ' filled' : '');
+    slotC.innerHTML = slotHTML(cIon, '阳离子');
+    slotA.className = 'slot a' + (aIon ? ' filled' : '');
+    slotA.innerHTML = slotHTML(aIon, '阴离子');
+
+    if (!cIon || !aIon) {
+      stage.classList.remove('react');
+      join.textContent = '+';
+      result.innerHTML = '<p class="empty">选好两个离子后，这里会出现现象、离子方程式和一句话解释。</p>';
+      return;
+    }
+
+    var r = Lab.react(state.c, state.a);
+    var b = badgeFor(r.verdict);
+
+    join.textContent = r.verdict === 'yes' ? '⇌' : '→';
+    stage.classList.toggle('react', r.verdict !== 'yes');
+
+    var html = '<span class="badge ' + b[0] + '">' + b[1] + '</span>';
+    html += '<p class="phen">' + r.phen + '</p>';
+    if (r.eq) {
+      html += '<p class="eq-label">离子方程式</p><div class="eq">' + r.eq + '</div>';
+    }
+    html += '<p class="why">' + r.why + '</p>';
+    if (r.tip) html += '<p class="tip">' + r.tip + '</p>';
+    result.innerHTML = html;
+  }
+
+  document.getElementById('btnClear').addEventListener('click', function () {
+    state.c = null; state.a = null; paint();
+  });
+
+  document.getElementById('btnRandom').addEventListener('click', function () {
+    var cs = Lab.CATIONS, as = Lab.ANIONS;
+    state.c = cs[Math.floor(Math.random() * cs.length)].id;
+    state.a = as[Math.floor(Math.random() * as.length)].id;
+    paint();
+  });
+
+  paint();
+
+  /* ================= 切换 ================= */
+  var tabs = {
+    lab: { tab: document.getElementById('tab-lab'), panel: document.getElementById('panel-lab') },
+    quiz: { tab: document.getElementById('tab-quiz'), panel: document.getElementById('panel-quiz') }
+  };
+  function showTab(name) {
+    Object.keys(tabs).forEach(function (k) {
+      var on = k === name;
+      tabs[k].tab.setAttribute('aria-selected', String(on));
+      tabs[k].panel.hidden = !on;
+    });
+    if (name === 'quiz' && !quizStarted) { quizStarted = true; renderQ(); }
+  }
+  tabs.lab.tab.addEventListener('click', function () { showTab('lab'); });
+  tabs.quiz.tab.addEventListener('click', function () { showTab('quiz'); });
+
+  /* ================= 闯关 ================= */
+  var QS = Lab.QUESTIONS;
+  var qi = 0, score = 0, answered = false, quizStarted = false;
+  var qtext = document.getElementById('qtext');
+  var opts = document.getElementById('opts');
+  var explain = document.getElementById('explain');
+  var next = document.getElementById('next');
+  var qprog = document.getElementById('qprog');
+  var qscore = document.getElementById('qscore');
+  var qcard = document.getElementById('qcard');
+  var done = document.getElementById('done');
+
+  var LETTERS = ['A', 'B', 'C', 'D'];
+
+  function renderQ() {
+    var q = QS[qi];
+    answered = false;
+    qtext.textContent = q.q;
+    opts.innerHTML = '';
+    explain.hidden = true;
+    explain.innerHTML = '';
+    next.hidden = true;
+    next.textContent = qi === QS.length - 1 ? '看结果 →' : '下一题 →';
+
+    q.opts.forEach(function (text, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.innerHTML = '<span class="lt">' + LETTERS[i] + '</span><span>' + text + '</span>';
+      b.addEventListener('click', function () { answer(i, b); });
+      opts.appendChild(b);
+    });
+
+    qprog.innerHTML = '第 <b>' + (qi + 1) + '</b> / ' + QS.length + ' 题';
+    qscore.textContent = String(score);
+  }
+
+  function answer(i, btn) {
+    if (answered) return;
+    answered = true;
+    var q = QS[qi];
+    var buttons = Array.prototype.slice.call(opts.children);
+    buttons.forEach(function (b, idx) {
+      b.disabled = true;
+      if (idx === q.ans) b.classList.add('ok');
+    });
+    if (i !== q.ans) {
+      btn.classList.add('bad');
+    } else {
+      score += 1;
+      qscore.textContent = String(score);
+    }
+    explain.innerHTML = '<b>' + (i === q.ans ? '答对了。' : '正确答案：' + LETTERS[q.ans] + '。') + '</b> ' + q.exp;
+    explain.hidden = false;
+    next.hidden = false;
+  }
+
+  next.addEventListener('click', function () {
+    if (qi < QS.length - 1) {
+      qi += 1;
+      renderQ();
+    } else {
+      finish();
+    }
+  });
+
+  function finish() {
+    qcard.hidden = true;
+    done.hidden = false;
+    document.getElementById('finalscore').textContent = score + ' / ' + QS.length;
+
+    var msg;
+    if (score === QS.length) msg = '满分。离子方程式这一块可以放心了，保持手感。';
+    else if (score >= 8) msg = '很稳。把错的题抄进错题本，写清错因。';
+    else if (score >= 6) msg = '基本盘有了。重点回看：拆分规则、少量/过量、双水解。';
+    else msg = '先回实验台，把“沉淀、气体、弱电解质”三类各过一遍，再来。';
+    document.getElementById('finalmsg').textContent = msg;
+
+    var best = 0;
+    try {
+      best = parseInt(localStorage.getItem('ionlab.best') || '0', 10) || 0;
+      if (score > best) { best = score; localStorage.setItem('ionlab.best', String(best)); }
+    } catch (e) { best = 0; }
+    document.getElementById('best').textContent = '历史最高：' + best + ' / ' + QS.length;
+  }
+
+  document.getElementById('again').addEventListener('click', function () {
+    qi = 0; score = 0;
+    done.hidden = true;
+    qcard.hidden = false;
+    renderQ();
+  });
+
+  /* ================= 深链接：#quiz 或 #Ba+SO4 ================= */
+  function applyHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    if (!h) return;
+    if (h === 'quiz') { showTab('quiz'); return; }
+    var parts = h.split('+');
+    if (parts.length !== 2) return;
+    var c = Lab.findIon(parts[0]), a = Lab.findIon(parts[1]);
+    if (!c || !a) return;
+    var cIsCation = Lab.CATIONS.some(function (x) { return x.id === c.id; });
+    if (cIsCation) { state.c = c.id; state.a = a.id; }
+    else { state.c = a.id; state.a = c.id; }
+    showTab('lab');
+    paint();
+  }
+  applyHash();
+  window.addEventListener('hashchange', applyHash);
+})();
+</script>
+</body>
+</html>
